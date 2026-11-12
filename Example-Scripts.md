@@ -21,17 +21,91 @@ DIM N%:N%=0
 DIM S: S = 1/2
 
 FOR X = -1 TO 1 STEP S
-    FOR Y = -1 TO 1 STEP S
-        FOR Z = -1 TO 1 STEP S
-            PX(N) = X
-            PY(N) = Y
-            PZ(N) = Z
-            N=N+1
-        NEXT Z
-    NEXT Y
+	FOR Y = -1 TO 1 STEP S
+		FOR Z = -1 TO 1 STEP S
+			PX(N) = X
+			PY(N) = Y
+			PZ(N) = Z
+			N=N+1
+		NEXT Z
+	NEXT Y
 NEXT X
+PRINT ("POINTS:");N
+'END
 
-' ...rest of your code...
+' ANGLE OF ROTATION?
+DIM RX:RX = 0.025
+DIM RY:RY = 0.0133
+DIM RZ:RZ = 0.00123
+
+' TEMP VARIABLES
+DIM TX,TY,TZ
+
+REM -- MAIN LOOP --
+DO
+	CLS 0
+
+	' DRAW POINTS
+	FOR I% = 0 TO COUNT-1
+		' GET VALUES
+		X = PX(I%)
+		Y = PY(I%)
+		Z = PZ(I%)
+
+		' ROTATE POINTS X AXIS
+		TY = Y
+		TZ = Z
+		Y = TY*COS(RX) - TZ*SIN(RX)
+		Z = TY*SIN(RX) + TZ*COS(RX)
+
+		' ROTATE POINTS Y AXIS
+		TX = X
+		TZ = Z
+		X = TX*COS(RY) + TZ*SIN(RY)
+		Y = Y
+		Z = -TX*SIN(RY) + TZ*COS(RY)
+
+		' ROTATE POINTS Z AXIS
+		TX = X
+		TY = Y
+		X = TX*COS(RZ) - TY*SIN(RZ)
+		Y = TX*SIN(RZ) + TY*COS(RZ)
+		Z = Z
+
+		' CAMERA TRANSFORM
+		X = X-CX
+		Y = Y-CY
+		Z = Z-CZ
+
+		' PERSPECTIVE PROJECTION
+		IF Z>0.05 THEN
+			SX = PROJECT_X(X,Z)
+			SY = PROJECT_Y(Y,Z)
+			' DRAW VERTS
+			PSET (SX,SY),2
+
+		END IF
+	NEXT I% ' DRAW POINTS
+
+	' AUTO ROTATION
+	RX=RX+0.015
+	RY=RY+0.013
+	RZ=RZ+0.011
+
+	' CAMERA MOVEMENT
+	IF KEY(ASC("W")) THEN CZ=CZ+CAMSPEED
+	IF KEY(ASC("S")) THEN CZ=CZ-CAMSPEED
+	IF KEY(ASC("A")) THEN CX=CX-CAMSPEED
+	IF KEY(ASC("D")) THEN CX=CX+CAMSPEED
+	
+	' todo CAMERA ROTATION
+
+	' UP/DOWN
+	'IF KEY(ASC("Q")) THEN CY=CY+CAMSPEED
+	'IF KEY(ASC("E")) THEN CY=CY-CAMSPEED
+
+	WAIT
+LOOP
 
 FUNCTION PROJECT_X(X,Z)
     PROJECT_X = (FOV * X / Z) + SCRW/2
